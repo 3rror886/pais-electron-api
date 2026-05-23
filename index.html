@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Receba2.0</title>
+</head>
+<body>
+
+    <style>
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: radial-gradient(circle at top, #eaf7ea 0%, #cfe8cf 40%, #8ac38a 100%);
+            color: #13422d;
+            font-family: "Segoe UI", Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 1.5rem;
+            box-sizing: border-box;
+        }
+        .nature-banner {
+            width: 100%;
+            max-width: 760px;
+            margin-bottom: 1.5rem;
+            padding: 1.75rem 1.75rem 1.5rem;
+            background: linear-gradient(180deg, rgba(34, 102, 50, 0.95), rgba(98, 163, 103, 0.90));
+            border-radius: 28px;
+            box-shadow: 0 18px 40px rgba(25, 75, 37, 0.18);
+            color: #eef7ec;
+            position: relative;
+            overflow: hidden;
+            animation: fadeIn 0.8s ease;
+        }
+        .nature-banner::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at 20% 20%, rgba(255,255,255,0.18), transparent 45%);
+            pointer-events: none;
+        }
+        .nature-banner h2,
+        .nature-banner p {
+            position: relative;
+            z-index: 1;
+            margin: 0;
+        }
+        .nature-banner h2 {
+            font-size: clamp(1.9rem, 2.5vw, 2.4rem);
+            margin-bottom: 0.65rem;
+        }
+        .nature-banner p {
+            max-width: 32rem;
+            line-height: 1.65;
+            opacity: 0.92;
+        }
+        h1 {
+            margin-top: 0;
+            font-size: clamp(2rem, 2.4vw, 2.6rem);
+            letter-spacing: 0.02em;
+            animation: fadeIn 0.9s ease 0.2s both;
+        }
+        p, input, button {
+            font-size: 1rem;
+        }
+        input {
+            width: 100%;
+            max-width: 100%;
+            padding: 0.95rem 1rem;
+            margin: 0.55rem 0 1rem;
+            border: 1px solid rgba(19, 66, 45, 0.18);
+            border-radius: 14px;
+            background: rgba(255,255,255,0.95);
+            color: #0f3a26;
+            box-shadow: inset 0 1px 5px rgba(17, 64, 35, 0.08);
+            transition: border-color 0.2s ease, transform 0.2s ease;
+        }
+        input:focus {
+            outline: none;
+            border-color: #56884d;
+            transform: translateY(-1px);
+        }
+        button {
+            cursor: pointer;
+            border: none;
+            border-radius: 14px;
+            padding: 0.95rem 1.4rem;
+            background: linear-gradient(135deg, #426b45, #82b883);
+            color: #f3f9f1;
+            transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.25s ease;
+            box-shadow: 0 12px 24px rgba(54, 117, 64, 0.18);
+            animation: float 6s ease-in-out infinite;
+        }
+        button:hover {
+            transform: translateY(-1px) scale(1.02);
+            box-shadow: 0 16px 32px rgba(42, 98, 52, 0.24);
+            background: linear-gradient(135deg, #3d643c, #72a56e);
+        }
+        #resultado {
+            margin-top: 1.25rem;
+            padding: 1rem 1.1rem;
+            border-radius: 16px;
+            background: rgba(255,255,255,0.88);
+            box-shadow: inset 0 1px 4px rgba(17, 64, 35, 0.08);
+            min-height: 3rem;
+            transition: background 0.2s ease, color 0.2s ease;
+        }
+        #resultado.loading {
+            color: #2d6e31;
+            font-weight: 600;
+        }
+        #resultado.error {
+            background: rgba(255, 235, 235, 0.96);
+            color: #8a261a;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-3px); }
+        }
+    </style>
+
+    <section class="nature-banner">
+        <h2>Descubra seu país em um cenário verde</h2>
+        <p>Um visual inspirado na natureza para tornar a pesquisa de países mais leve e fluida.</p>
+    </section>
+
+    <h1>Pesquise dados sobre paises conosco</h1>
+    <p>Digite seu Pais aqui!:</p>
+    <input type="text" id="pais" placeholder="Nome do país" maxlength="100">
+    <button id="verifique">Clique quando estiver pronto</button>
+
+    <p id="resultado">Resultado aparece aqui</p>
+
+    <script>
+
+    const botaoConsultar = document.getElementById('verifique');
+    const inputPais = document.getElementById('pais');
+    const res = document.getElementById('resultado');
+
+    function mostrarResultado(texto, tipo = 'normal') {
+        res.textContent = texto;
+        res.classList.remove('loading', 'error');
+        if (tipo === 'loading') res.classList.add('loading');
+        if (tipo === 'error') res.classList.add('error');
+    }
+
+    async function verPais(){
+        const paisinput = inputPais.value.trim();
+        if (!paisinput) {
+            mostrarResultado('Digite o nome de um país antes de pesquisar.', 'error');
+            return;
+        }
+
+        mostrarResultado('Carregando...', 'loading');
+
+        try {
+            const url = await fetch(`https://restcountries.com/v3.1/name/${encodeURIComponent(paisinput)}?fullText=true`);
+            if (!url.ok) throw new Error('Não encontrado');
+            const dados = await url.json();
+            if (!dados || !dados.length) throw new Error('Não encontrado');
+
+            const pais = dados[0];
+            const chaveMoeda = pais.currencies ? Object.keys(pais.currencies)[0] : null;
+            const moedaTexto = chaveMoeda 
+                ? `${pais.currencies[chaveMoeda].name} (${pais.currencies[chaveMoeda].symbol || ''})` 
+                : 'Não informada';
+
+            const chaveIdioma = pais.languages ? Object.keys(pais.languages)[0] : null;
+            const idiomaTexto = chaveIdioma ? pais.languages[chaveIdioma] : 'Não informado';
+            const capitalTexto = pais.capital && pais.capital[0] ? pais.capital[0] : 'Não possui';
+            const populacaoFormatada = pais.population ? pais.population.toLocaleString('pt-BR') : 'Não informada';
+
+            mostrarResultado(`O país ${pais.name.common} tem a capital ${capitalTexto} e uma população de ${populacaoFormatada} habitantes.\nMoeda: ${moedaTexto} e fala a língua ${idiomaTexto}.`);
+        } catch (erro) {
+            mostrarResultado('País não encontrado. Verifique o nome e tente novamente.', 'error');
+        }
+    }
+    
+    botaoConsultar.addEventListener("click", verPais);
+    inputPais.addEventListener('keydown', function(event) {
+        if (event.key === 'Enter') {
+            verPais();
+        }
+    });
+
+    </script>
+</body>
+</html>
